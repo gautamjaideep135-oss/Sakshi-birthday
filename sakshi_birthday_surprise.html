@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffe5ef">
+  <title>A Little Birthday Surprise for Sakshi</title>
+  <style>
+    :root { --pink:#ff6f9f; --deep:#8f315e; --cream:#fff9f6; --ink:#59394b; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at 12% 15%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 85% 24%, #fff 0 2px, transparent 3px),
+        linear-gradient(135deg,#ffe8f0,#fff5e8 52%,#f8e8ff);
+      background-size:120px 120px,160px 160px,cover;
+      display:grid; place-items:center; padding:24px; overflow-x:hidden;
+    }
+    .glow { position:fixed; width:280px; height:280px; border-radius:50%; filter:blur(70px); opacity:.35; pointer-events:none; }
+    .g1 { background:#ff9fc1; top:-100px; left:-80px; }
+    .g2 { background:#d5a5ff; bottom:-100px; right:-70px; }
+    .card {
+      width:min(100%,650px); position:relative; z-index:1; text-align:center;
+      background:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.9);
+      border-radius:30px; padding:clamp(26px,6vw,54px);
+      box-shadow:0 24px 70px rgba(143,49,94,.14); backdrop-filter:blur(12px);
+    }
+    .topline { color:var(--pink); text-transform:uppercase; letter-spacing:3px; font:700 11px Arial,sans-serif; }
+    h1 { color:var(--deep); font-size:clamp(2.2rem,7vw,3.7rem); line-height:1.05; margin:15px 0 12px; }
+    .subtitle { font:15px/1.6 Arial,sans-serif; color:#8a6878; margin:0 auto 26px; max-width:420px; }
+    .cake { font-size:62px; margin:12px 0 18px; filter:drop-shadow(0 7px 7px #f3c3d5); }
+    label { display:block; text-align:left; margin:16px 0 7px; font:700 12px Arial,sans-serif; letter-spacing:.7px; color:#9b5473; }
+    input {
+      width:100%; border:1px solid #f2c9d9; border-radius:14px; padding:15px 16px;
+      font:16px Arial,sans-serif; color:var(--ink); background:#fffafd; outline:none;
+    }
+    input:focus { border-color:var(--pink); box-shadow:0 0 0 4px #ffdfeb; }
+    button {
+      border:0; border-radius:999px; padding:15px 28px; margin-top:22px; width:100%;
+      background:linear-gradient(100deg,#ff78a5,#d77be8); color:white;
+      font:700 15px Arial,sans-serif; letter-spacing:.3px; cursor:pointer;
+      box-shadow:0 10px 22px rgba(220,105,159,.25); transition:transform .2s,filter .2s;
+    }
+    button:hover { transform:translateY(-2px); filter:brightness(1.04); }
+    .hint { margin-top:17px; color:#b28a9d; font:12px Arial,sans-serif; }
+    #surprise { display:none; animation:rise .7s ease both; }
+    .wish-title { font-size:clamp(2rem,6vw,3.1rem); margin:12px 0; color:var(--deep); }
+    .wish { font:16px/1.9 Arial,sans-serif; color:#76566a; text-align:left; margin:22px 0; }
+    .wish strong { color:#bd4f80; }
+    .date-note { font:13px Arial,sans-serif; color:#b17893; margin:0 0 10px; }
+    .signature { color:#a64e79; font-size:21px; font-style:italic; margin-top:22px; }
+    .back { background:#fff0f6; color:#a64e79; box-shadow:none; border:1px solid #f6d4e2; }
+    .hearts { color:#f08ab0; letter-spacing:9px; font-size:18px; margin-top:22px; }
+    .confetti { position:fixed; top:-20px; z-index:4; pointer-events:none; animation:fall linear forwards; }
+    @keyframes rise { from {opacity:0;transform:translateY(18px)} to {opacity:1;transform:translateY(0)} }
+    @keyframes fall { to { transform:translateY(110vh) rotate(650deg); opacity:.15; } }
+    @media (max-width:420px) { .card {border-radius:23px} .wish {font-size:15px} }
+  </style>
+</head>
+<body>
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <main class="card">
+    <section id="formView">
+      <div class="topline">A tiny surprise, made with care</div>
+      <div class="cake">🎂</div>
+      <h1>Birthday Magic</h1>
+      <p class="subtitle">A little page, a little sparkle, and a whole lot of birthday love. First, tell me who we're celebrating!</p>
+      <form id="birthdayForm">
+        <label for="personName">HER NAME</label>
+        <input id="personName" name="personName" value="Sakshi" maxlength="35" placeholder="Enter her name" required>
+        <label for="birthday">HER BIRTHDAY</label>
+        <input id="birthday" name="birthday" type="date" required>
+        <button type="submit">Open your birthday surprise ✨</button>
+      </form>
+      <p class="hint">P.S. The best part is waiting on the next page ♡</p>
+    </section>
+
+    <section id="surprise" aria-live="polite">
+      <div class="topline">Today is all about you</div>
+      <div class="cake">🎂✨🎀</div>
+      <p class="date-note" id="dateNote"></p>
+      <h2 class="wish-title">Happy Birthday, <span id="shownName">Sakshi</span>! 💗</h2>
+      <p class="wish" id="wishText"></p>
+      <div class="signature">With lots of love ♡</div>
+      <div class="hearts">♡ ✦ ♡ ✦ ♡</div>
+      <button class="back" id="again" type="button">Make another wish</button>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById('birthdayForm');
+    const formView = document.getElementById('formView');
+    const surprise = document.getElementById('surprise');
+    const nameInput = document.getElementById('personName');
+    const birthdayInput = document.getElementById('birthday');
+
+    // Set the date field to today as a convenient starting point; change it if needed.
+    birthdayInput.value = new Date().toISOString().slice(0, 10);
+
+    function celebrate() {
+      const symbols = ['💗','✨','🌸','💕','⭐','🎀'];
+      for (let i = 0; i < 34; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti';
+        bit.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        bit.style.left = Math.random() * 100 + 'vw';
+        bit.style.animationDuration = (3 + Math.random() * 3) + 's';
+        bit.style.animationDelay = (Math.random() * 1.2) + 's';
+        bit.style.fontSize = (13 + Math.random() * 15) + 'px';
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 7500);
+      }
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim() || 'Sakshi';
+      const birthday = new Date(birthdayInput.value + 'T12:00:00');
+      const formatted = birthday.toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('shownName').textContent = name;
+      document.getElementById('dateNote').textContent = 'A special day to celebrate you • ' + formatted;
+      document.getElementById('wishText').innerHTML =
+        `Happy birthday to you, <strong>${escapeHtml(name)}</strong>! May this birthday be the happiest one of your life. Main dil se chahta hoon ki tu hamesha khush rahe, hasti rahe, aur yun hi meri life mein apni jagah banaye rakhe. Meri zindagi mein aane ke liye thank you — shayad main kabhi words mein explain na kar paun ki tu mere liye kitni special hai. Tu itni achhi hai ki main bata bhi nahi sakta. I hope this new year of your life brings you endless happiness, beautiful memories, success, and everything your heart wishes for. Hamesha apni smile aise hi banaye rakhna, <strong>Baby Don</strong>. You deserve all the love and happiness in the world. Happiest Birthday, <strong>${escapeHtml(name)}</strong>! 💗`;
+      formView.style.display = 'none';
+      surprise.style.display = 'block';
+      celebrate();
+    });
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (char) => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+      }[char]));
+    }
+
+    document.getElementById('again').addEventListener('click', () => {
+      surprise.style.display = 'none';
+      formView.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
